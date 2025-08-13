@@ -1,0 +1,151 @@
+-- Cleather Hub final tudo-em-um
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- ================== Variáveis ==================
+local hubOpen = true
+
+-- ================== Funções ==================
+local CleatherHub = {}
+
+-- Player
+function CleatherHub.SetSpeed(player, speed)
+    if player and player.Character and player.Character:FindFirstChild("Humanoid") then
+        player.Character.Humanoid.WalkSpeed = speed
+    end
+end
+
+function CleatherHub.LoopColor(player, colors, interval)
+    interval = interval or 0.5
+    spawn(function()
+        while player and player.Character do
+            for _, color in ipairs(colors) do
+                if player.Character:FindFirstChild("Head") then
+                    player.Character.Head.BrickColor = BrickColor.new(color)
+                end
+                wait(interval)
+            end
+        end
+    end)
+end
+
+-- Trolls
+function CleatherHub.SofaTroll(targetPlayer)
+    if targetPlayer and targetPlayer.Character then
+        local seat = Instance.new("Seat")
+        seat.Anchored = false
+        seat.CFrame = targetPlayer.Character.HumanoidRootPart.CFrame + Vector3.new(0,3,0)
+        seat.Parent = workspace
+        local weld = Instance.new("WeldConstraint")
+        weld.Part0 = seat
+        weld.Part1 = targetPlayer.Character.HumanoidRootPart
+        weld.Parent = seat
+        wait(2)
+        seat:Destroy()
+    end
+end
+
+function CleatherHub.SpamCar(targetPlayer)
+    if targetPlayer then
+        spawn(function()
+            for i=1,5 do
+                local car = Instance.new("Part")
+                car.Size = Vector3.new(6,2,10)
+                car.Position = targetPlayer.Character.HumanoidRootPart.Position + Vector3.new(0,5,0)
+                car.Anchored = false
+                car.Parent = workspace
+                wait(0.5)
+            end
+        end)
+    end
+end
+
+function CleatherHub.DeleteCar()
+    for _, obj in pairs(workspace:GetChildren()) do
+        if obj:IsA("Part") and obj.Name == "Car" then
+            obj:Destroy()
+        end
+    end
+end
+
+-- Proteções
+function CleatherHub.AntiFling(player)
+    if player and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+        player.Character.HumanoidRootPart.CanCollide = true
+    end
+end
+
+-- ================== Interface ==================
+local ScreenGui = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
+ScreenGui.Name = "CleatherHubGui"
+ScreenGui.Enabled = hubOpen
+
+local HubFrame = Instance.new("Frame", ScreenGui)
+HubFrame.Size = UDim2.new(0, 400, 0, 550)
+HubFrame.Position = UDim2.new(0.5, -200, 0.5, -275)
+HubFrame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+HubFrame.BorderSizePixel = 0
+HubFrame.Active = true
+HubFrame.Draggable = true
+
+local HubTitle = Instance.new("TextLabel", HubFrame)
+HubTitle.Size = UDim2.new(1,0,0,50)
+HubTitle.BackgroundTransparency = 1
+HubTitle.Text = "Cleather Hub 😎🔥"
+HubTitle.TextColor3 = Color3.fromRGB(255,255,255)
+HubTitle.Font = Enum.Font.GothamBold
+HubTitle.TextSize = 24
+
+local ToggleButton = Instance.new("TextButton", HubFrame)
+ToggleButton.Size = UDim2.new(0,120,0,40)
+ToggleButton.Position = UDim2.new(1,-130,0,10)
+ToggleButton.Text = "Fechar"
+ToggleButton.Font = Enum.Font.GothamBold
+ToggleButton.TextSize = 18
+ToggleButton.BackgroundColor3 = Color3.fromRGB(200,50,50)
+ToggleButton.TextColor3 = Color3.fromRGB(255,255,255)
+
+ToggleButton.MouseButton1Click:Connect(function()
+    hubOpen = not hubOpen
+    HubFrame.Visible = hubOpen
+    ToggleButton.Text = hubOpen and "Fechar" or "Abrir"
+end)
+
+local GojoImage = Instance.new("ImageLabel", HubFrame)
+GojoImage.Size = UDim2.new(0,100,0,100)
+GojoImage.Position = UDim2.new(0,10,0,50)
+GojoImage.Image = "rbxassetid://INSERT_YOUR_ASSETID_HERE" -- Coloque o assetId do Gojo
+GojoImage.BackgroundTransparency = 1
+
+-- ================== Botões de Troll ==================
+local function createTrollButton(name, yPosition, callback)
+    local btn = Instance.new("TextButton", HubFrame)
+    btn.Size = UDim2.new(0,180,0,35)
+    btn.Position = UDim2.new(0,10,0,yPosition)
+    btn.Text = name
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 18
+    btn.BackgroundColor3 = Color3.fromRGB(50,150,50)
+    btn.TextColor3 = Color3.fromRGB(255,255,255)
+    btn.MouseButton1Click:Connect(callback)
+end
+
+-- Criar botões para trolls
+createTrollButton("Sofa Troll", 170, function()
+    local target = Players:FindFirstChild("Alvo") -- Substitua "Alvo" pelo nome real do player
+    if target then CleatherHub.SofaTroll(target) end
+end)
+
+createTrollButton("Spam Car", 215, function()
+    local target = Players:FindFirstChild("Alvo")
+    if target then CleatherHub.SpamCar(target) end
+end)
+
+createTrollButton("Delete Car", 260, function()
+    CleatherHub.DeleteCar()
+end)
+
+-- ================== Inicializações ==================
+CleatherHub.SetSpeed(LocalPlayer, 30)
+CleatherHub.LoopColor(LocalPlayer, {"Bright red","Bright blue"}, 0.5)
+CleatherHub.AntiFling(LocalPlayer)
